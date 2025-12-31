@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>31 Dec 2025: The Last Chapter</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;900&family=Poppins:wght@200;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body, html { 
+            width: 100%; height: 100%; 
+            background: #000; overflow: hidden; 
+            font-family: 'Poppins', sans-serif;
+            color: white;
+        }
+
+        /* Responsive Container */
+        #app-container {
+            width: 100vw; height: 100vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            position: relative;
+        }
+
+        /* Movie Cinematic Bars */
+        .bar {
+            position: fixed; left: 0; width: 100%; height: 8vh;
+            background: black; z-index: 1000; transition: 2s;
+        }
+        .top-bar { top: 0; border-bottom: 0.5px solid rgba(255,255,255,0.1); }
+        .bottom-bar { bottom: 0; border-top: 0.5px solid rgba(255,255,255,0.1); }
+
+        /* VFX Layer */
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+
+        /* Story Text System */
+        .scene {
+            position: absolute; z-index: 10; text-align: center;
+            opacity: 0; transform: scale(0.8) translateY(30px);
+            transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 90%;
+            pointer-events: none;
+        }
+
+        .scene.active { opacity: 1; transform: scale(1) translateY(0); }
+        .scene.fade-out { opacity: 0; transform: scale(1.2) translateY(-30px); filter: blur(10px); }
+
+        h1 { 
+            font-family: 'Cinzel', serif; font-size: clamp(2rem, 8vw, 5rem);
+            background: linear-gradient(to bottom, #fff, #888);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: 5px; margin-bottom: 20px;
+        }
+
+        p { font-size: clamp(1rem, 4vw, 1.5rem); color: #00d2ff; letter-spacing: 2px; text-transform: uppercase; }
+
+        .lyric { color: #ff0055; text-shadow: 0 0 20px #ff0055; font-style: italic; }
+
+        /* Start Button for Phone (Browser Audio Policy) */
+        #start-screen {
+            position: fixed; z-index: 9999; top: 0; left: 0;
+            width: 100%; height: 100%; background: #000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .btn-play {
+            padding: 15px 40px; border: 1px solid #fff; background: none;
+            color: white; font-family: 'Cinzel'; cursor: pointer;
+            font-size: 1.2rem; letter-spacing: 3px; transition: 0.5s;
+        }
+        .btn-play:hover { background: white; color: black; box-shadow: 0 0 30px #fff; }
+
+        /* 2026 Blast Effect */
+        #flash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 2000; opacity: 0; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <h2 style="margin-bottom: 20px; font-family: 'Cinzel';">THE JOURNEY ENDS TODAY</h2>
+        <button class="btn-play" onclick="startExperience()">ENTER THE EXPERIENCE</button>
+    </div>
+
+    <div id="flash"></div>
+    <div class="bar top-bar"></div>
+    <div class="bar bottom-bar"></div>
+
+    <div id="app-container">
+        <canvas id="vfx-canvas"></canvas>
+
+        <div id="s1" class="scene">
+            <p>Today is December 31, 2025</p>
+            <h1>THE FINAL CHAPTER</h1>
+        </div>
+
+        <div id="s2" class="scene">
+            <p>Milions of Lines Written...</p>
+            <h1>MEMORIES IN CODE</h1>
+        </div>
+
+        <div id="s3" class="scene">
+            <h1 class="lyric">"Kabhi Main Yaad Aaoon Toh..."</h1>
+        </div>
+
+        <div id="s4" class="scene">
+            <h1 class="lyric">"...CHALE AANA."</h1>
+            <p>Leaving 2025 Behind.</p>
+        </div>
+
+        <div id="s5" class="scene">
+            <p style="color: gold;">The Future Arrives</p>
+            <h1 style="background: linear-gradient(#ffd700, #ff8c00); -webkit-background-clip: text;">WELCOME 2026</h1>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('vfx-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.onresize = resize;
+        resize();
+
+        class Particle {
+            constructor(isExplosion = false) {
+                this.reset(isExplosion);
+            }
+            reset(isExplosion) {
+                this.x = Math.random() * canvas.width;
+                this.y = isExplosion ? canvas.height / 2 : Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * (isExplosion ? 10 : 2);
+                this.speedY = (Math.random() - 0.5) * (isExplosion ? 10 : 2);
+                this.alpha = 1;
+                this.color = isExplosion ? `hsl(${Math.random() * 360}, 100%, 50%)` : '#555';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.alpha > 0.01) this.alpha -= 0.005;
+                else this.reset(false);
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 150; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        function startExperience() {
+            document.getElementById('start-screen').style.opacity = '0';
+            setTimeout(() => document.getElementById('start-screen').remove(), 1000);
+
+            let scenes = ['s1', 's2', 's3', 's4', 's5'];
+            let current = 0;
+
+            function showNextScene() {
+                if (current > 0) {
+                    document.getElementById(scenes[current - 1]).classList.add('fade-out');
+                    document.getElementById(scenes[current - 1]).classList.remove('active');
+                }
+
+                if (current < scenes.length) {
+                    const scene = document.getElementById(scenes[current]);
+                    scene.classList.add('active');
+
+                    // Final Scene 2026 Blast
+                    if (scenes[current] === 's5') {
+                        triggerBlast();
+                    }
+
+                    current++;
+                    setTimeout(showNextScene, 4500);
+                }
+            }
+            showNextScene();
+        }
+
+        function triggerBlast() {
+            const flash = document.getElementById('flash');
+            setTimeout(() => {
+                flash.style.opacity = '1';
+                particles.forEach(p => p.reset(true)); // Turn particles into fireworks
+                setTimeout(() => { flash.style.opacity = '0'; flash.style.transition = '2s'; }, 100);
+            }, 500);
+        }
+    </script>
+</body>
+</html>
